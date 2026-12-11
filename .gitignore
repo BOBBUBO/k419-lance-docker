@@ -1,3 +1,10 @@
 # Build outputs
 out/
 .cache/
+
+# Secrets / environment
+.env
+
+# Python virtual environment
+.venv/
+__pycache__/

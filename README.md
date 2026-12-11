@@ -83,6 +83,36 @@ To use a custom fragment:
 DROIDSPACES_SUPPORT=1 DROIDSPACES_FRAGMENT=/path/to/fragment.config ./docker/run.sh
 ```
 
+## Telegram upload
+
+Set `TELEGRAM_UPLOAD=1` to send the flashable zip, kernel image and checksums
+to a Telegram chat after a successful build. Credentials live in
+`docker/.env` and the upload runs on the host using `docker/.venv`.
+
+1. Create a bot with [@BotFather](https://t.me/botfather) and copy the API
+   token.
+2. Find your numeric chat id (e.g. message @userinfobot, or call
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` after sending the bot a
+   message).
+3. Fill in `docker/.env`:
+
+   ```
+   TELEGRAM_ENABLED=1
+   TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
+   TELEGRAM_CHAT_ID=123456789
+   TELEGRAM_CAPTION_PREFIX=Droidspaces Kernel Build
+   ```
+4. Build with upload:
+
+   ```sh
+   TELEGRAM_UPLOAD=1 ./docker/run.sh
+   ```
+
+The zip and `Image.gz-dtb` are sent as separate documents, followed by
+`SHA256SUMS`, `config` and `System.map`. `vmlinux` is skipped because it
+exceeds Telegram's 50 MB document limit. `TELEGRAM_CAPTION_PREFIX` is added to
+each file caption.
+
 ## Common options
 
 All options are environment variables passed to `docker/run.sh`:
@@ -111,6 +141,7 @@ All options are environment variables passed to `docker/run.sh`:
 | `CONTAINER_ENGINE` | `auto` | `docker`, `podman`, or `auto` to prefer Docker and fall back to Podman. |
 | `LOCALVERSION_OVERRIDE` | from `.config` | Override the localversion text (the part after `4.19.xxx-` in `uname -r`). E.g. `LOCALVERSION_OVERRIDE=MyBuild`. |
 | `ANYKERNEL_NAME` | `AnyKernel3-$TAG.zip` | Override the AnyKernel3 zip filename. E.g. `ANYKERNEL_NAME=Redmi9-Kernel.zip`. |
+| `TELEGRAM_UPLOAD` | `0` | Set to `1` to upload the zip + image to Telegram after the build (uses `docker/.env` and `docker/.venv`). |
 | `EXTRA_CMDS` | workflow value | Override the Kbuild arguments (`LLVM=1 ... TARGET_BUILD_VARIANT=user`). |
 | `CLANG_URL` | r639965 tarball | Override the Clang archive at image build time. |
 
@@ -140,6 +171,9 @@ ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker/run.sh
 
 # Both together
 LOCALVERSION_OVERRIDE=MyBuild ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker/run.sh
+
+# Upload flashable zip + image to Telegram after the build
+TELEGRAM_UPLOAD=1 ./docker/run.sh
 ```
 
 ## Notes
@@ -161,3 +195,6 @@ LOCALVERSION_OVERRIDE=MyBuild ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker
 - If you want the GitHub Actions workflow instead, use
   `k419_build_action/.github/workflows/build-kernel.yml` directly; this Docker
   setup keeps the same compiler, branch, config merge and packaging steps.
+- `docker/.env` and `docker/.venv/` are gitignored. Fill in `.env` with your
+  Telegram bot token and chat id before using `TELEGRAM_UPLOAD=1`; never commit
+  real credentials.

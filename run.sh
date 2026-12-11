@@ -34,9 +34,11 @@ DOCKER_DIR="$ROOT_DIR/docker"
 : "${CONTAINER_ENGINE:=auto}"
 : "${LOCALVERSION_OVERRIDE:=}"
 : "${ANYKERNEL_NAME:=}"
+: "${TELEGRAM_UPLOAD:=0}"
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 log() { printf '\n==> %s\n' "$*"; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
 
 # ---------------------------------------------------------------------------
 # Container engine (Docker preferred, Podman fallback)
@@ -154,4 +156,30 @@ fi
 
 log "Kernel source: $KERNEL_SRC"
 log "Output:        $OUT_DIR"
-exec "$ENGINE" run "${run_args[@]}" "$IMAGE"
+
+set +e
+"$ENGINE" run "${run_args[@]}" "$IMAGE"
+EXIT_CODE=$?
+set -e
+
+# ---------------------------------------------------------------------------
+# Telegram upload (host side: uses ./docker/.env and ./docker/.venv)
+# ---------------------------------------------------------------------------
+if [ "$TELEGRAM_UPLOAD" = "1" ]; then
+    if [ -d "$OUT_DIR/artifacts" ] && [ -f "$OUT_DIR/artifacts/SHA256SUMS" ]; then
+        log "Uploading artifacts to Telegram"
+        if [ -x "$DOCKER_DIR/.venv/bin/python" ] \
+           && [ -f "$DOCKER_DIR/upload_telegram.py" ]; then
+            "$DOCKER_DIR/.venv/bin/python" "$DOCKER_DIR/upload_telegram.py" \
+                --env "$DOCKER_DIR/.env" \
+                --artifacts "$OUT_DIR/artifacts" \
+                || warn "Telegram upload failed"
+        else
+            warn "Telegram upload requested but .venv/upload_telegram.py is missing"
+        fi
+    else
+        warn "Telegram upload requested but no artifacts found in $OUT_DIR/artifacts"
+    fi
+fi
+
+exit "$EXIT_CODE"
