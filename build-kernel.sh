@@ -33,6 +33,10 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 : "${CLEAN_BUILD:=0}"
 : "${CONFIG_ONLY:=0}"
 : "${COPY_VMLINUX:=0}"
+
+# Localversion / artifact naming overrides
+: "${LOCALVERSION_OVERRIDE:=}"
+: "${ANYKERNEL_NAME:=}"
 : "${ENABLE_KERNELSU:=1}"
 : "${KSU_SETUP_SOURCE:=https://raw.githubusercontent.com/MrShockWAVEog/KernelSU/shockwave/kernel/setup.sh}"
 : "${KSU_SETUP_TAG:=shockwave}"
@@ -266,6 +270,10 @@ IMAGE="$OUT_DIR/arch/$ARCH/boot/Image.gz-dtb"
 LOCALVERSION="$(sed -n 's/^CONFIG_LOCALVERSION="\(.*\)"$/\1/p' "$CONFIG_FILE" | head -n1)"
 LOCALVERSION="${LOCALVERSION#-}"
 [ -n "$LOCALVERSION" ] || LOCALVERSION="CustomKernel"
+# Allow overriding the localversion text (the part after "4.19.xxx-" in
+# uname -r), e.g. LOCALVERSION=MyBuild.
+: "${LOCALVERSION_OVERRIDE:=}"
+[ -n "$LOCALVERSION_OVERRIDE" ] && LOCALVERSION="$LOCALVERSION_OVERRIDE"
 LOCALVERSION="$(printf '%s' "$LOCALVERSION" | tr -cs 'A-Za-z0-9._-' '-')"
 
 TAG="${LOCALVERSION}-${DEVICE}-$(date +%Y%m%d-%H%M)"
@@ -306,7 +314,8 @@ if [ "$MAKE_ANY_KERNEL" = "1" ]; then
     rm -rf "$AK_WORK/AnyKernel3/.git" "$AK_WORK/AnyKernel3/.gitignore" \
            "$AK_WORK/AnyKernel3/README.md"
 
-    (cd "$AK_WORK/AnyKernel3" && zip -r9 -q "$ARTIFACT_DIR/AnyKernel3-$TAG.zip" .)
+    ANYKERNEL_ZIP_NAME="${ANYKERNEL_NAME:-AnyKernel3-$TAG.zip}"
+    (cd "$AK_WORK/AnyKernel3" && zip -r9 -q "$ARTIFACT_DIR/$ANYKERNEL_ZIP_NAME" .)
 
     cleanup_ak
     trap - EXIT

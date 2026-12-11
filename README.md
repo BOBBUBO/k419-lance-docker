@@ -109,6 +109,8 @@ All options are environment variables passed to `docker/run.sh`:
 | `COPY_VMLINUX` | `0` | Set to `1` to also copy the (large) `vmlinux` into the artifacts folder. |
 | `SKIP_IMAGE_BUILD` | `0` | Set to `1` to reuse an existing image. |
 | `CONTAINER_ENGINE` | `auto` | `docker`, `podman`, or `auto` to prefer Docker and fall back to Podman. |
+| `LOCALVERSION_OVERRIDE` | from `.config` | Override the localversion text (the part after `4.19.xxx-` in `uname -r`). E.g. `LOCALVERSION_OVERRIDE=MyBuild`. |
+| `ANYKERNEL_NAME` | `AnyKernel3-$TAG.zip` | Override the AnyKernel3 zip filename. E.g. `ANYKERNEL_NAME=Redmi9-Kernel.zip`. |
 | `EXTRA_CMDS` | workflow value | Override the Kbuild arguments (`LLVM=1 ... TARGET_BUILD_VARIANT=user`). |
 | `CLANG_URL` | r639965 tarball | Override the Clang archive at image build time. |
 
@@ -129,6 +131,15 @@ DROIDSPACES_SUPPORT=1 ./docker/run.sh
 
 # Kernel image only, no flashable zip
 MAKE_ANY_KERNEL=0 ./docker/run.sh
+
+# Custom localversion text (the part after "4.19.xxx-" in uname -r)
+LOCALVERSION_OVERRIDE=MyBuild ./docker/run.sh
+
+# Custom AnyKernel3 zip filename
+ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker/run.sh
+
+# Both together
+LOCALVERSION_OVERRIDE=MyBuild ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker/run.sh
 ```
 
 ## Notes

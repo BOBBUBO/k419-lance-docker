@@ -32,6 +32,8 @@ DOCKER_DIR="$ROOT_DIR/docker"
 : "${COPY_VMLINUX:=0}"
 : "${SKIP_IMAGE_BUILD:=0}"
 : "${CONTAINER_ENGINE:=auto}"
+: "${LOCALVERSION_OVERRIDE:=}"
+: "${ANYKERNEL_NAME:=}"
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 log() { printf '\n==> %s\n' "$*"; }
@@ -126,6 +128,8 @@ run_args+=(
     -e "CLEAN_BUILD=$CLEAN_BUILD"
     -e "CONFIG_ONLY=$CONFIG_ONLY"
     -e "COPY_VMLINUX=$COPY_VMLINUX"
+    -e "LOCALVERSION_OVERRIDE=$LOCALVERSION_OVERRIDE"
+    -e "ANYKERNEL_NAME=$ANYKERNEL_NAME"
     -v "$KERNEL_SRC:/kernel"
     -v "$OUT_DIR:/out"
     -v "$CACHE_DIR/ccache:/ccache"
