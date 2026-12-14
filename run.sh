@@ -32,8 +32,8 @@ DOCKER_DIR="$ROOT_DIR/docker"
 : "${COPY_VMLINUX:=0}"
 : "${SKIP_IMAGE_BUILD:=0}"
 : "${CONTAINER_ENGINE:=auto}"
-: "${LOCALVERSION_OVERRIDE:=}"
 : "${ANYKERNEL_NAME:=}"
+: "${ANYKERNEL_SRC:=}"
 : "${TELEGRAM_UPLOAD:=0}"
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -130,8 +130,8 @@ run_args+=(
     -e "CLEAN_BUILD=$CLEAN_BUILD"
     -e "CONFIG_ONLY=$CONFIG_ONLY"
     -e "COPY_VMLINUX=$COPY_VMLINUX"
-    -e "LOCALVERSION_OVERRIDE=$LOCALVERSION_OVERRIDE"
     -e "ANYKERNEL_NAME=$ANYKERNEL_NAME"
+    -e "ANYKERNEL_SRC=$ANYKERNEL_SRC"
     -v "$KERNEL_SRC:/kernel"
     -v "$OUT_DIR:/out"
     -v "$CACHE_DIR/ccache:/ccache"
@@ -151,6 +151,14 @@ if [ -n "${DROIDSPACES_FRAGMENT:-}" ]; then
     run_args+=(
         -v "$DROIDSPACES_FRAGMENT:/droidspaces.config:ro"
         -e "DROIDSPACES_FRAGMENT=/droidspaces.config"
+    )
+fi
+if [ -n "${ANYKERNEL_SRC:-}" ]; then
+    [ -d "$ANYKERNEL_SRC" ] || die "AnyKernel3 source not found: $ANYKERNEL_SRC"
+    ANYKERNEL_SRC="$(realpath "$ANYKERNEL_SRC")"
+    run_args+=(
+        -v "$ANYKERNEL_SRC:/anykernel3-src:ro"
+        -e "ANYKERNEL_SRC=/anykernel3-src"
     )
 fi
 

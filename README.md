@@ -48,9 +48,10 @@ AnyKernel3-ShockWAVE-lancelot-YYYYMMDD-HHMM.zip
 System.map-...
 config-...
 SHA256SUMS
+*.zip
 ```
 
-The `AnyKernel3-*.zip` is the flashable package (flash from a custom recovery
+The `AnyKernel3-*.zip` (or whatever your zip is called) is the flashable package (flash from a custom recovery
 or a kernel manager).
 
 ## Droidspaces support
@@ -141,6 +142,7 @@ All options are environment variables passed to `docker/run.sh`:
 | `CONTAINER_ENGINE` | `auto` | `docker`, `podman`, or `auto` to prefer Docker and fall back to Podman. |
 | `LOCALVERSION_OVERRIDE` | from `.config` | Override the localversion text (the part after `4.19.xxx-` in `uname -r`). E.g. `LOCALVERSION_OVERRIDE=MyBuild`. |
 | `ANYKERNEL_NAME` | `AnyKernel3-$TAG.zip` | Override the AnyKernel3 zip filename. E.g. `ANYKERNEL_NAME=Redmi9-Kernel.zip`. |
+| `ANYKERNEL_SRC` | (unset) | Path to a local AnyKernel3 checkout. If set, this directory is used instead of cloning from `ANYKERNEL_REPO`. |
 | `TELEGRAM_UPLOAD` | `0` | Set to `1` to upload the zip + image to Telegram after the build (uses `docker/.env` and `docker/.venv`). |
 | `EXTRA_CMDS` | workflow value | Override the Kbuild arguments (`LLVM=1 ... TARGET_BUILD_VARIANT=user`). |
 | `CLANG_URL` | r639965 tarball | Override the Clang archive at image build time. |
@@ -163,14 +165,11 @@ DROIDSPACES_SUPPORT=1 ./docker/run.sh
 # Kernel image only, no flashable zip
 MAKE_ANY_KERNEL=0 ./docker/run.sh
 
-# Custom localversion text (the part after "4.19.xxx-" in uname -r)
-LOCALVERSION_OVERRIDE=MyBuild ./docker/run.sh
+# Use a local AnyKernel3 repo instead of cloning from git
+ANYKERNEL_SRC=/path/to/AnyKernel3 ./docker/run.sh
 
 # Custom AnyKernel3 zip filename
 ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker/run.sh
-
-# Both together
-LOCALVERSION_OVERRIDE=MyBuild ANYKERNEL_NAME=Redmi9-Lancelot-Kernel.zip ./docker/run.sh
 
 # Upload flashable zip + image to Telegram after the build
 TELEGRAM_UPLOAD=1 ./docker/run.sh

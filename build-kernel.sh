@@ -34,8 +34,7 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 : "${CONFIG_ONLY:=0}"
 : "${COPY_VMLINUX:=0}"
 
-# Localversion / artifact naming overrides
-: "${LOCALVERSION_OVERRIDE:=}"
+# Artifact naming overrides
 : "${ANYKERNEL_NAME:=}"
 : "${ENABLE_KERNELSU:=1}"
 : "${KSU_SETUP_SOURCE:=https://raw.githubusercontent.com/MrShockWAVEog/KernelSU/shockwave/kernel/setup.sh}"
@@ -49,6 +48,7 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 : "${MAKE_ANY_KERNEL:=1}"
 : "${ANYKERNEL_REPO:=https://github.com/MrShockWAVEog/AnyKernel3.git}"
 : "${ANYKERNEL_BRANCH:=shockwave}"
+: "${ANYKERNEL_SRC:=}"
 
 # Matches EXTRA_CMDS in config-xxksu.env.
 : "${EXTRA_CMDS:=LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- CROSS_COMPILE_COMPAT=arm-linux-gnueabi- CONFIG_NO_ERROR_ON_MISMATCH=y TARGET_BUILD_VARIANT=user}"
@@ -270,10 +270,6 @@ IMAGE="$OUT_DIR/arch/$ARCH/boot/Image.gz-dtb"
 LOCALVERSION="$(sed -n 's/^CONFIG_LOCALVERSION="\(.*\)"$/\1/p' "$CONFIG_FILE" | head -n1)"
 LOCALVERSION="${LOCALVERSION#-}"
 [ -n "$LOCALVERSION" ] || LOCALVERSION="CustomKernel"
-# Allow overriding the localversion text (the part after "4.19.xxx-" in
-# uname -r), e.g. LOCALVERSION=MyBuild.
-: "${LOCALVERSION_OVERRIDE:=}"
-[ -n "$LOCALVERSION_OVERRIDE" ] && LOCALVERSION="$LOCALVERSION_OVERRIDE"
 LOCALVERSION="$(printf '%s' "$LOCALVERSION" | tr -cs 'A-Za-z0-9._-' '-')"
 
 TAG="${LOCALVERSION}-${DEVICE}-$(date +%Y%m%d-%H%M)"
@@ -301,12 +297,19 @@ fi
 # AnyKernel3 flashable zip
 # ---------------------------------------------------------------------------
 if [ "$MAKE_ANY_KERNEL" = "1" ]; then
-    log "Packaging AnyKernel3 zip (${ANYKERNEL_REPO}, ${ANYKERNEL_BRANCH})"
+    log "Packaging AnyKernel3 zip"
     AK_WORK="$(mktemp -d)"
     cleanup_ak() { rm -rf "$AK_WORK"; }
     trap cleanup_ak EXIT
 
-    git clone --depth=1 --branch "$ANYKERNEL_BRANCH" "$ANYKERNEL_REPO" "$AK_WORK/AnyKernel3"
+    if [ -n "$ANYKERNEL_SRC" ] && [ -d "$ANYKERNEL_SRC" ]; then
+        log "Using local AnyKernel3 repo: $ANYKERNEL_SRC"
+        cp -a "$ANYKERNEL_SRC/." "$AK_WORK/AnyKernel3/"
+    else
+        log "Packaging AnyKernel3 zip (${ANYKERNEL_REPO}, ${ANYKERNEL_BRANCH})"
+        git clone --depth=1 --branch "$ANYKERNEL_BRANCH" "$ANYKERNEL_REPO" "$AK_WORK/AnyKernel3"
+    fi
+
     cp -f "$IMAGE" "$AK_WORK/AnyKernel3/"
     if [ -f "$DTBO" ]; then
         cp -f "$DTBO" "$AK_WORK/AnyKernel3/"

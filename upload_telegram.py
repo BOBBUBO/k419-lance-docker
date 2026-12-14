@@ -34,6 +34,7 @@ MAX_FILE_SIZE = 50 * 1024 * 1024
 
 ARTIFACT_CANDIDATES = [
     "AnyKernel3-*.zip",
+    "*.zip",
     "Image.gz-dtb-*",
     "SHA256SUMS",
     "config-*",
