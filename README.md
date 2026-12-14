@@ -188,7 +188,7 @@ TELEGRAM_UPLOAD=1 ./docker/run.sh
 - Do not enable `OLD_ANDROID_SUPPORT` here: this Docker setup targets the same
   Android 13+ kernel as `config-xxksu.env`.
 - The prebuilt AOSP Clang is an x86_64 binary. On an ARM host, run the image
-  with `--platform linux/amd64` (slow) or supply an ARM toolchain.
+  with `--platform linux/amd64` (slow) or supply an ARM toolchain. (you could try using https://android.googlesource.com/platform/prebuilts/clang/host/linux-arm64/+archive/refs/heads/mirror-goog-main-llvm-toolchain-source/clang-r639965.tar.gz but id recommend to just use a x86_64 device)
 - If Docker reports permission denied on `/var/run/docker.sock`, add your user
   to the `docker` group (then log out/in) or run with Podman.
 - If you want the GitHub Actions workflow instead, use
